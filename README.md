@@ -22,7 +22,7 @@ Automatic sizing preserves the widths saved in `resizedColumns`. Turn both optio
 
 ## Installing and testing the Five IT edition
 
-See the [flex.2 guide (in Portuguese)](FLEX.md) for build, installation, testing, and rollback instructions. The Linux x86-64 test build is **unsigned** and uses the same plugin IDs as the official app, data source, and panel. Install only one edition per Grafana instance. The catalog command in the upstream documentation below installs the official plugin and can overwrite the Five IT edition.
+See the [flex.2 guide](FLEX.md) for build, installation, testing, and rollback instructions. The Linux x86-64 test build is **unsigned** and uses the same plugin IDs as the official app, data source, and panel. Install only one edition per Grafana instance. The catalog command in the upstream documentation below installs the official plugin and can overwrite the Five IT edition.
 
 The [browser tests](tests/flex/flexlab.spec.ts) use simulated data in Grafana OSS 13.4.0. They cover all three sizing modes, light and dark themes, tables with 8 and 19 columns, and viewport widths from 640 to 3840 px. The Go code for the data source is unchanged from the upstream revision.
 

@@ -1,56 +1,63 @@
 # Grafana Zabbix 6.13.0-flex.2
 
-Versão experimental de 14/12/2026 para Linux x86-64. A base é a [revisão 23af246 da branch main](https://github.com/grafana/grafana-zabbix/commit/23af246d2aa72f90402e89cbfc6c355544f3cc08) de 11/12/2026. Esta compilação independente mantém os identificadores originais.
+This experimental Five IT build for Linux x86-64 was released on December 14, 2026. It uses [upstream commit 23af246](https://github.com/grafana/grafana-zabbix/commit/23af246d2aa72f90402e89cbfc6c355544f3cc08) from December 11, 2026, and keeps the original plugin IDs.
 
-## O que muda
+## Choose a column sizing mode
 
-Em **Zabbix Problems**, selecione o layout **Table**. A opção **Auto width for all columns** vem ligada por padrão, inclusive nos painéis existentes que ainda não têm a propriedade `options.autoAllColumns`. Não é preciso editar o JSON nem apagar as larguras em `resizedColumns`.
+In the **Zabbix Problems** panel editor, select the **Table** layout. **Auto width for all columns** is on by default, including for existing panels that omit `options.autoAllColumns`. You can keep the dashboard JSON and the widths saved in `resizedColumns` as they are.
 
-O navegador distribui o espaço de acordo com os cabeçalhos e o conteúdo da página visível. As larguras podem mudar ao filtrar, trocar de página ou receber novos eventos. Textos compridos quebram em várias linhas, inclusive nomes de hosts e identificadores sem espaços. A altura de cada linha acompanha o conteúdo. Isso pode reduzir a quantidade de eventos visíveis de uma só vez. Quando a soma das larguras mínimas supera a largura do painel, use a rolagem horizontal. A coluna Problem tem um mínimo de 200 px.
+Two switches control three modes. Turn off **Auto width for all columns** to reveal **Auto width for Problem**.
 
-| Modo | Auto width for all columns | Auto width for Problem |
-|---|---|---|
-| Ajuste de todas as colunas e quebra de linha | Ligado | Oculto |
-| Apenas Problem ocupa o espaço restante, como na flex.1 | Desligado | Ligado |
-| Larguras manuais da versão oficial | Desligado | Desligado |
+| Mode | Auto width for all columns | Auto width for Problem |
+| --- | --- | --- |
+| Fit all columns and wrap long text (default) | On | Hidden |
+| Let Problem fill the remaining space, as in flex.1 | Off | On |
+| Resize all columns manually, as in the official plugin | Off | Off |
 
-O ajuste de todas as colunas desativa o arraste dos divisores e preserva as larguras salvas. No modo exclusivo de Problem, as demais colunas aceitam arraste. No modo manual, Problem volta a usar o valor salvo para `name` ou a base de 250 px. O botão de redefinição apaga as larguras manuais. A mudança se aplica à grade principal. O layout List e o conteúdo dos detalhes expandidos continuam com a apresentação própria.
+In the default mode, the browser sizes columns based on their headers and the data on the current page. Widths can change when you filter the table, switch pages, or receive new events. Long hostnames and identifiers wrap even if they contain no spaces. Rows grow to fit the text, so you may see fewer events at once. **Problem** has a minimum width of 200 px. If the combined minimum widths exceed the panel width, scroll horizontally to see the remaining columns.
 
-Para comparar a versão com a revisão de origem, execute `git diff 23af246d2aa72f90402e89cbfc6c355544f3cc08 fiveit`. Os testes de navegador ficam em `tests/flex`. O código Go permanece o da revisão de origem.
+Automatic sizing disables the drag handles and preserves saved widths. When only **Problem** adjusts automatically, you can drag the other column dividers. In manual mode, **Problem** uses the saved width for `name` or a default of 250 px. **Reset columns** clears all saved widths.
 
-## Testar sem alterar a instalação atual
+These settings apply to the main table. The **List** layout and expanded event details retain their own formatting.
 
-Use uma instância descartável do Grafana OSS ou Enterprise autogerenciado. A versão é **não assinada**. Os identificadores coincidem com os do plugin oficial, portanto mantenha só uma cópia nessa instância. Não misture os arquivos da distribuição oficial com esta. O Grafana Cloud não aceita este pacote.
+To compare the Five IT branch with the upstream revision, run `git diff 23af246d2aa72f90402e89cbfc6c355544f3cc08 fiveit`. The [browser tests](tests/flex/) cover the table changes. The Go code for the data source is unchanged.
 
-Se já instalou a flex.1 no laboratório, guarde a pasta anterior fora do diretório de plugins e instale a pasta completa da flex.2 com o serviço parado. Se os três identificadores já estiverem autorizados, mantenha a configuração existente.
+## Test the build on a separate Grafana instance
 
-### Instalação em uma VM Linux de homologação
+Use a disposable, self-managed Grafana OSS or Enterprise instance. This build is **unsigned** and uses the same IDs as the official plugin. Install only one edition per instance. Grafana Cloud does not accept this package.
 
-1. Confirme que `uname -m` retorna `x86_64`. Exporte o JSON de um dashboard de teste. Identifique o diretório efetivo de plugins, normalmente `/var/lib/grafana/plugins` nas instalações RPM. Verifique se a imagem, o provisionamento ou a configuração de pré-instalação reinstalam a versão oficial ao iniciar.
-2. Pare o Grafana de homologação. Guarde cópias do arquivo de configuração e do diretório inteiro do plugin oficial **fora** do diretório de plugins. Não extraia sobre uma instalação existente.
-3. Se estiver usando o pacote Linux da flex.2, confira o SHA-256 e extraia o ZIP dentro do diretório de plugins. Se compilou localmente, copie o conteúdo de `dist/` para uma pasta nova chamada `alexanderzobnin-zabbix-app` dentro do diretório de plugins. A pasta raiz do ZIP já é `alexanderzobnin-zabbix-app`. Garanta leitura pelo usuário do Grafana e permissão de execução 0755 para `datasource/gpx_zabbix-datasource_linux_amd64`. Mantenha as políticas de acesso e os contextos SELinux da instalação.
-4. Na seção existente `[plugins]` do grafana.ini de homologação, inclua os três IDs abaixo. Preserve entradas preexistentes na mesma chave. A configuração por variável de ambiente equivalente é `GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS`.
+If you already run flex.1 in your test environment, stop Grafana and move the previous plugin folder outside the plugins directory before installing flex.2. Keep the existing configuration if it already allows all three IDs.
 
-```ini
-[plugins]
-allow_loading_unsigned_plugins = alexanderzobnin-zabbix-app,alexanderzobnin-zabbix-datasource,alexanderzobnin-zabbix-triggers-panel
-```
+### Install on a Linux test VM
 
-5. Inicie o Grafana. Em instalações com systemd, confira os registros com `journalctl -u grafana-server -b --no-pager | grep -i zabbix`. Verifique os três IDs, a versão e a ausência de erros de inicialização. Recarregue a página sem cache.
-6. Use **Save & test** em uma fonte Zabbix de homologação com acesso de leitura. Importe uma cópia do dashboard, selecione a fonte de teste e confira a opção. Teste a largura com a barra lateral aberta e fechada, em modo quiosque e em uma janela estreita. Salve e reabra a cópia. Confirme a mesma consulta e os mesmos eventos da versão oficial.
+1. Check that `uname -m` returns `x86_64`. Export a test dashboard as JSON. Locate the active plugins directory, typically `/var/lib/grafana/plugins` on RPM installations. Check whether the image, provisioning scripts, or preinstallation settings reinstall the official plugin at startup.
+2. Stop Grafana on the test VM. Back up the configuration file and move the entire existing plugin folder **outside the plugins directory**. Start with an empty destination to avoid mixing files from different builds.
+3. Install the package or your local build.
+   - **Linux ZIP** — Verify the SHA-256 checksum and extract the ZIP into the plugins directory. It already contains the top-level `alexanderzobnin-zabbix-app` folder.
+   - **Local build** — Create an `alexanderzobnin-zabbix-app` folder in the plugins directory and copy the contents of `dist/` into it.
+4. Make sure the Grafana service account can read the files. Set the permissions on `datasource/gpx_zabbix-datasource_linux_amd64` to `0755`. Preserve the installation's access policies and SELinux contexts.
+5. Add the three IDs to `allow_loading_unsigned_plugins` in the existing `[plugins]` section of `grafana.ini`. Keep any IDs already listed. The equivalent environment variable is `GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS`.
 
-### Reversão
+   ```ini
+   [plugins]
+   allow_loading_unsigned_plugins = alexanderzobnin-zabbix-app,alexanderzobnin-zabbix-datasource,alexanderzobnin-zabbix-triggers-panel
+   ```
 
-Pare a instância, mova a pasta experimental inteira para fora do diretório de plugins e restaure a pasta oficial original e o arquivo de configuração guardado. Restaure também as configurações de provisionamento que tiver alterado. Inicie o Grafana e verifique a assinatura, a versão e o funcionamento da fonte. Restaure o JSON exportado se tiver editado o dashboard original.
+6. Start Grafana. On systems using systemd, run `journalctl -u grafana-server -b --no-pager | grep -i zabbix`. Check the three IDs and the plugin version, and look for startup errors. Reload the dashboard with the browser cache bypassed.
+7. Select **Save & test** on a test Zabbix data source with read-only access. Import a copy of the dashboard, select the test data source, and check the column sizing settings. Try the sidebar open and closed, kiosk mode, and a narrow window. Save and reopen the copy. Compare the query and returned events with those from the official plugin.
 
-A Grafana recomenda usar plugins assinados. A exceção acima é para laboratório. Para um uso permanente, avalie a correção no projeto oficial ou um processo de distribuição privada com assinatura e manutenção próprias.
+### Roll back
 
-## Validação desta compilação
+Stop Grafana and move the entire experimental plugin folder outside the plugins directory. Restore the original plugin folder, configuration file, and any provisioning settings you changed. Start Grafana and verify the plugin signature, version, and data source connection. If you edited the original dashboard, restore the exported JSON.
 
-Testei o Grafana OSS 13.4.0 no Chromium 149, em modo quiosque, com dois eventos simulados. A tabela de oito colunas usou o tema escuro e o ajuste padrão. A de 19 colunas usou o tema claro e a opção explicitamente ligada. As medidas abaixo estão em pixels CSS e dependem dos dados, da fonte e das colunas visíveis.
+Grafana recommends signed plugins. Limit the unsigned plugin exception to testing. For long-term use, consider contributing the change upstream or maintaining a signed private distribution.
 
-| Janela | Espaço no painel | Tabela com 8 colunas | Tabela com 19 colunas |
-|---:|---:|---:|---:|
+## Validation results
+
+The browser tests ran on Grafana OSS 13.4.0 in Chromium 149, in kiosk mode, with two simulated events. The eight-column table used the dark theme and the default sizing mode. The 19-column table used the light theme with automatic sizing explicitly enabled. All widths below are in CSS pixels. Results depend on the data, font, and visible columns.
+
+| Viewport width | Available panel width | 8-column table width | 19-column table width |
+| ---: | ---: | ---: | ---: |
 | 640 | 590 | 844 | 1929 |
 | 1280 | 1230 | 1230 | 1929 |
 | 1366 | 1316 | 1316 | 1929 |
@@ -58,15 +65,15 @@ Testei o Grafana OSS 13.4.0 no Chromium 149, em modo quiosque, com dois eventos 
 | 2560 | 2510 | 2510 | 2510 |
 | 3840 | 3790 | 3790 | 3790 |
 
-Quando a tabela é mais larga que o espaço no painel, há rolagem horizontal. Nas 12 combinações acima, o teste mediu as áreas ocupadas pelo texto e os limites dos elementos dentro das células. Nenhum texto testado ultrapassou os limites da célula. O conjunto de teste incluiu descrições, hosts, tags, IPv6, dados operacionais e identificadores longos sem espaços. A altura da linha do evento mais longo na tabela de oito colunas variou de 35 px a 255 px.
+Horizontal scrolling was available when the table exceeded the panel width. Across all 12 combinations, the tests measured text and element boundaries within each cell. All tested text stayed within its cell. The examples included descriptions, hostnames, tags, IPv6 addresses, operational data, and long identifiers without spaces. In the eight-column table, the row with the longest event description ranged from 35 to 255 px in height.
 
-Passaram 691 testes de frontend em 37 suítes, a verificação de tipos, os testes dos pacotes Go e seis testes de navegador, incluindo a autenticação no Grafana. A bateria também verificou o modo manual com 700 px salvos e o redimensionamento de Host no modo exclusivo de Problem. A compilação concluiu com avisos de estilos e de tamanho de pacote.
+All 691 frontend tests across 37 suites passed, along with type checking, the Go package tests, and six browser tests including Grafana sign-in. The tests also covered a saved width of 700 px in manual mode and resizing **Host** when only **Problem** adjusts automatically. The build completed with stylesheet and bundle size warnings.
 
-**Limitação** — O ambiente de compilação bloqueou a criação do socket Unix necessário ao backend do Grafana. O binário Go foi compilado e os testes unitários passaram. As consultas no navegador foram simuladas. A conexão real, a autenticação Zabbix e a operação completa do backend precisam ser verificadas na homologação. O teste de interface não comprova uma integração real.
+**Integration test limitation.** The build environment blocked creation of the Unix socket required by the plugin backend. The Go binary compiled and its unit tests passed. The browser tests used simulated query responses. Verify connectivity, Zabbix authentication, and end-to-end queries against a live test instance.
 
-## Recompilar a partir do ZIP de fontes
+## Build from source
 
-Na raiz extraída, use Linux x86-64, Node.js 24, npm 11, Go 1.27.5, Mage 1.17.2 e as ferramentas usuais de compilação. A versão do Go pode ser conferida com `go version`.
+The flex.2 build used Linux x86-64, Node.js 24, npm 11, Go 1.27.5, Mage 1.17.2, and standard build tools. Check the Go version with `go version`. Run the following commands from the repository root or the extracted source directory.
 
 ```bash
 go install github.com/magefile/mage@v1.17.2
@@ -79,13 +86,17 @@ npm run build
 mage -v build:backend
 ```
 
-O resultado fica em `dist/`. As branches `fiveit` e `develop` já incluem as alterações da flex.2. Para reproduzir o teste de interface, descompacte uma distribuição limpa do Grafana OSS 13.4.0 para Linux x86-64, com Chromium e as dependências de navegador disponíveis. O script inicia uma instância local temporária, usa a porta 18344 por padrão e encerra a instância ao sair.
+The output is in `dist/`. Both `fiveit` and `develop` include the flex.2 changes.
+
+### Run the browser tests
+
+Extract a clean copy of Grafana OSS 13.4.0 for Linux x86-64 and install the required browser dependencies. Set `GRAFANA_HOME` to the extracted Grafana directory. The test script starts a temporary local instance on port 18344 by default and stops it on exit.
 
 ```bash
 node_modules/.bin/playwright install chromium
-GRAFANA_HOME=/caminho/para/grafana-13.4.0 bash tests/flex/lab.sh
+GRAFANA_HOME=/path/to/grafana-13.4.0 bash tests/flex/lab.sh
 ```
 
-Para usar um Chromium já instalado, defina `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` com o caminho do executável. Os arquivos em tests/flex contêm dados de exemplo para o teste automatizado.
+To use an existing Chromium installation, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to the browser executable. The [test fixtures](tests/flex/) include sample data for the automated tests.
 
-[Assinatura de plugins](https://grafana.com/docs/grafana/latest/administration/plugin-management/plugin-sign/) · [Configuração do Grafana](https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/#allow_loading_unsigned_plugins) · [Projeto original e licença Apache 2.0](https://github.com/grafana/grafana-zabbix)
+[Plugin signatures](https://grafana.com/docs/grafana/latest/administration/plugin-management/plugin-sign/) · [Grafana configuration](https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/#allow_loading_unsigned_plugins) · [Upstream project](https://github.com/grafana/grafana-zabbix) · [Apache License 2.0](LICENSE)
