@@ -1,0 +1,44 @@
+{
+  "uid": "flex-many",
+  "title": "Flex many",
+  "schemaVersion": 41,
+  "panels": [
+    {
+      "title": "Problems lab",
+      "type": "alexanderzobnin-zabbix-triggers-panel",
+      "id": 1,
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 11 },
+      "datasource": { "type": "grafana-testdata-datasource", "uid": "test-flex" },
+      "options": {
+        "layout": "table",
+        "schemaVersion": 8,
+        "showTags": true,
+        "showSearchFilter": true,
+        "resizedColumns": [
+          { "id": "host", "value": 175 },
+          { "id": "name", "value": 700 }
+        ],
+        "autoAllColumns": true,
+        "hostTechNameField": true,
+        "hostIpField": true,
+        "hostGroups": true,
+        "hostProxy": true,
+        "statusIcon": true,
+        "ageField": true,
+        "showDatasourceName": true,
+        "opdataField": true,
+        "customTagColumns": "Equipe,Site",
+        "dataLinks": [
+          { "title": "Abrir o procedimento completo para tratar esta ocorrência", "url": "https://example.org" }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": { "type": "grafana-testdata-datasource", "uid": "test-flex" },
+          "scenarioId": "random_walk",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+apiVersion: 1
+datasources:
+  - name: Layout Fixture
+    type: grafana-testdata-datasource
+    uid: test-flex
+    access: proxy

@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: Flex
+    type: file
+    options:
+      path: $FLEX_DASHBOARDS

@@ -1,0 +1,32 @@
+{
+  "uid": "flex-default",
+  "title": "Problems | default",
+  "schemaVersion": 41,
+  "panels": [
+    {
+      "title": "Problems lab",
+      "type": "alexanderzobnin-zabbix-triggers-panel",
+      "id": 1,
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 11 },
+      "datasource": { "type": "grafana-testdata-datasource", "uid": "test-flex" },
+      "options": {
+        "layout": "table",
+        "schemaVersion": 8,
+        "showTags": false,
+        "showSearchFilter": true,
+        "resizedColumns": [
+          { "id": "host", "value": 175 },
+          { "id": "name", "value": 700 }
+        ],
+        "autoAllColumns": false
+      },
+      "targets": [
+        {
+          "datasource": { "type": "grafana-testdata-datasource", "uid": "test-flex" },
+          "scenarioId": "random_walk",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}
