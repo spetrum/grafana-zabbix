@@ -1,3 +1,43 @@
+# Grafana Zabbix · Five IT
+
+A versão **6.13.0-flex.2** personaliza o painel **Zabbix Problems** do [Grafana Zabbix](https://github.com/grafana/grafana-zabbix). No layout **Table**, a tabela acompanha a largura do painel quando o operador redimensiona a janela ou muda de monitor. A base desta versão é o [commit 23af246](https://github.com/grafana/grafana-zabbix/commit/23af246d2aa72f90402e89cbfc6c355544f3cc08).
+
+## O que mudou no painel Problems
+
+Por padrão, o navegador distribui a largura disponível entre as colunas visíveis de acordo com os cabeçalhos e os dados da página atual. Textos longos quebram em várias linhas, inclusive tags e nomes de hosts sem espaços. A altura da linha acompanha o conteúdo. As larguras podem mudar quando chegam novos eventos ou quando o operador filtra a tabela.
+
+A coluna **Problem** mantém uma largura mínima de 200 px. Quando as larguras mínimas das colunas ultrapassam a largura do painel, a tabela permite rolagem horizontal. O layout **List** permanece igual.
+
+### Como escolher o modo de largura
+
+No editor do painel, selecione **Table** e ajuste as opções abaixo.
+
+| Comportamento | Auto width for all columns | Auto width for Problem |
+| --- | --- | --- |
+| Ajustar todas as colunas e quebrar textos longos (padrão) | Ligado | Oculto |
+| Dar o espaço restante a Problem e permitir o ajuste das demais colunas | Desligado | Ligado |
+| Usar larguras manuais em todas as colunas | Desligado | Desligado |
+
+O modo automático preserva os valores em `resizedColumns`. Para recuperar as larguras salvas, desligue as duas opções. Para configurar por JSON, use `options.autoAllColumns` e `options.autoProblemWidth`. Quando a primeira opção está ligada, ela tem prioridade sobre a segunda.
+
+## Instalação e testes da edição Five IT
+
+Consulte o [guia da flex.2](FLEX.md) para compilar, instalar, testar e reverter a versão. A compilação de laboratório para Linux x86-64 é **não assinada** e mantém os IDs originais do app, da fonte de dados e do painel. Use apenas uma versão por instância. O comando de instalação do catálogo na documentação original instala a edição oficial e pode substituir a edição Five IT.
+
+Os [testes de interface](tests/flex/flexlab.spec.ts) usam dados simulados no Grafana OSS 13.4.0. Eles cobrem os três modos, temas claro e escuro, tabelas com 8 e 19 colunas e janelas de 640 a 3840 px. O código Go da fonte de dados permanece igual ao da revisão de origem.
+
+## Organização das branches
+
+| Branch | Finalidade |
+| --- | --- |
+| `main` | Referência do projeto oficial, atualizada a partir de `grafana/grafana-zabbix` sem alterações locais |
+| `fiveit` | Versão da Five IT validada para uso pela equipe |
+| `develop` | Desenvolvimento e testes antes da integração em `fiveit` |
+
+Para incorporar uma atualização oficial, sincronize `main` com o projeto de origem, integre-a em `develop` e execute os testes antes de promover as alterações para `fiveit`.
+
+---
+
 # Zabbix plugin for Grafana
 
 [![Version](https://badge.fury.io/gh/grafana%2Fgrafana-zabbix.svg)](https://github.com/grafana/grafana-zabbix/releases)
