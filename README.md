@@ -1,40 +1,40 @@
 # Grafana Zabbix · Five IT
 
-A versão **6.13.0-flex.2** personaliza o painel **Zabbix Problems** do [Grafana Zabbix](https://github.com/grafana/grafana-zabbix). No layout **Table**, a tabela acompanha a largura do painel quando o operador redimensiona a janela ou muda de monitor. A base desta versão é o [commit 23af246](https://github.com/grafana/grafana-zabbix/commit/23af246d2aa72f90402e89cbfc6c355544f3cc08).
+Version **6.13.0-flex.2** adds automatic column sizing to the **Zabbix Problems** panel in [Grafana Zabbix](https://github.com/grafana/grafana-zabbix). In the **Table** layout, columns adjust to the panel width as you resize the window or move the dashboard to another monitor. This version is based on [upstream commit 23af246](https://github.com/grafana/grafana-zabbix/commit/23af246d2aa72f90402e89cbfc6c355544f3cc08).
 
-## O que mudou no painel Problems
+## What changed in the Problems panel
 
-Por padrão, o navegador distribui a largura disponível entre as colunas visíveis de acordo com os cabeçalhos e os dados da página atual. Textos longos quebram em várias linhas, inclusive tags e nomes de hosts sem espaços. A altura da linha acompanha o conteúdo. As larguras podem mudar quando chegam novos eventos ou quando o operador filtra a tabela.
+By default, the browser sizes visible columns based on their headers and the data on the current page. Long text wraps across lines, even when a tag or hostname contains no spaces. Rows grow to fit their contents. Column widths may change when new events arrive or you filter the table.
 
-A coluna **Problem** mantém uma largura mínima de 200 px. Quando as larguras mínimas das colunas ultrapassam a largura do painel, a tabela permite rolagem horizontal. O layout **List** permanece igual.
+The **Problem** column has a minimum width of 200 px. If the combined minimum widths exceed the panel width, you can scroll horizontally. The **List** layout is unchanged.
 
-### Como escolher o modo de largura
+### Choosing a column sizing mode
 
-No editor do painel, selecione **Table** e ajuste as opções abaixo.
+In the panel editor, select the **Table** layout and set the options for your preferred mode.
 
-| Comportamento | Auto width for all columns | Auto width for Problem |
+| Behavior | Auto width for all columns | Auto width for Problem |
 | --- | --- | --- |
-| Ajustar todas as colunas e quebrar textos longos (padrão) | Ligado | Oculto |
-| Dar o espaço restante a Problem e permitir o ajuste das demais colunas | Desligado | Ligado |
-| Usar larguras manuais em todas as colunas | Desligado | Desligado |
+| Fit all columns to the panel and wrap long text (default) | On | Hidden |
+| Let Problem fill the remaining space and resize other columns manually | Off | On |
+| Resize all columns manually | Off | Off |
 
-O modo automático preserva os valores em `resizedColumns`. Para recuperar as larguras salvas, desligue as duas opções. Para configurar por JSON, use `options.autoAllColumns` e `options.autoProblemWidth`. Quando a primeira opção está ligada, ela tem prioridade sobre a segunda.
+Automatic sizing preserves the widths saved in `resizedColumns`. Turn both options off to restore those widths. In the panel JSON, use `options.autoAllColumns` and `options.autoProblemWidth`. When enabled, `autoAllColumns` takes precedence.
 
-## Instalação e testes da edição Five IT
+## Installing and testing the Five IT edition
 
-Consulte o [guia da flex.2](FLEX.md) para compilar, instalar, testar e reverter a versão. A compilação de laboratório para Linux x86-64 é **não assinada** e mantém os IDs originais do app, da fonte de dados e do painel. Use apenas uma versão por instância. O comando de instalação do catálogo na documentação original instala a edição oficial e pode substituir a edição Five IT.
+See the [flex.2 guide (in Portuguese)](FLEX.md) for build, installation, testing, and rollback instructions. The Linux x86-64 test build is **unsigned** and uses the same plugin IDs as the official app, data source, and panel. Install only one edition per Grafana instance. The catalog command in the upstream documentation below installs the official plugin and can overwrite the Five IT edition.
 
-Os [testes de interface](tests/flex/flexlab.spec.ts) usam dados simulados no Grafana OSS 13.4.0. Eles cobrem os três modos, temas claro e escuro, tabelas com 8 e 19 colunas e janelas de 640 a 3840 px. O código Go da fonte de dados permanece igual ao da revisão de origem.
+The [browser tests](tests/flex/flexlab.spec.ts) use simulated data in Grafana OSS 13.4.0. They cover all three sizing modes, light and dark themes, tables with 8 and 19 columns, and viewport widths from 640 to 3840 px. The Go code for the data source is unchanged from the upstream revision.
 
-## Organização das branches
+## Branches
 
-| Branch | Finalidade |
+| Branch | Purpose |
 | --- | --- |
-| `main` | Referência do projeto oficial, atualizada a partir de `grafana/grafana-zabbix` sem alterações locais |
-| `fiveit` | Versão da Five IT validada para uso pela equipe |
-| `develop` | Desenvolvimento e testes antes da integração em `fiveit` |
+| `main` | Tracks `grafana/grafana-zabbix` without local changes |
+| `fiveit` | Stable version validated by the Five IT team |
+| `develop` | Development and testing before changes reach `fiveit` |
 
-Para incorporar uma atualização oficial, sincronize `main` com o projeto de origem, integre-a em `develop` e execute os testes antes de promover as alterações para `fiveit`.
+To incorporate an upstream update, sync `main` with the original repository, merge `main` into `develop`, and run the tests before merging `develop` into `fiveit`.
 
 ---
 
